@@ -10,7 +10,7 @@ The prototype uses the official [Omni reactive contract interface](https://dev.r
 workdir="$(mktemp -d)"
 git clone https://github.com/Reactive-Network/reactive-lib-omni.git "$workdir/@reactive"
 git -C "$workdir/@reactive" checkout 3ade0dcf1d27e67e5783ef807e73a1b9e0c0cce8
-npm exec --yes --package solc@0.8.29 -- solcjs --bin --abi --include-path "$workdir" --base-path . -o "$workdir/build" ReleaseReceipts.sol
+npm exec --yes --package solc@0.8.29 -- solcjs --bin --abi --include-path "$workdir" --base-path . -o "$workdir/build" ReleaseReceipts.sol LocalOmniMock.sol
 ```
 
 ## Run the local smoke check
@@ -22,7 +22,7 @@ npm install --no-save viem@2.58.8
 node smoke.cjs "$workdir/build"
 ```
 
-The check uses local Anvil accounts and a stub system address. It verifies the publisher restriction, indexed sign-off event, callback proxy and relay restrictions, idempotent delivery, and conflict rejection in one local chain. It calls the destination using a local proxy account to model callback delivery.
+The check runs all three application contracts on one disposable Anvil chain. A local stand-in records the relay subscription and callback request. The test decodes that request, verifies the destination and digest, and models delivery by injecting the relay address through a local proxy account. It also checks rejection of a mismatched source chain and unauthorized calls, plus replay and conflict handling. This exercises application code locally. Network delivery still requires a real testnet run.
 
 ## Check the testnet route
 
